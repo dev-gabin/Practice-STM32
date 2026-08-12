@@ -1,0 +1,18 @@
+[
+  {
+    "key": "ctrl+alt+b",
+    "command": "cmake.build",
+    "when": "cmake:enableFullFeatureSet"
+  },
+  {
+    "key": "ctrl+alt+c",
+    "command": "cmake.configure",
+    "when": "cmake:enableFullFeatureSet"
+  },
+
+  {
+        "key": "ctrl+shift+f",
+        "command": "workbench.action.tasks.runTask",
+        "args": "Flash Only"
+     }
+]

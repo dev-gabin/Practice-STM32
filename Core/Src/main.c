@@ -18,14 +18,25 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "stm32f411xe.h"
-#include "stm32f4xx_hal.h"
-#include "stm32f4xx_hal_gpio.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
+#ifdef __GNUC__
+  #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
+#else
+  #define PUTCHAR_PROTOTYPE int fputc(int ch, FILE *f)
+#endif
+
+PUTCHAR_PROTOTYPE
+{
+  /* Polling 방식으로 1바이트 전송 (전송 완료될 때까지 대기) */
+  HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, 0xFFFF);
+  return ch;
+}
+
 
 /* USER CODE END Includes */
 
@@ -66,46 +77,74 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
+  uint8_t rx_data;
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-#include <stdbool.h>
-#define DEBOUNCE_DELAY_MS 50
-typedef struct _Button_t{
-  GPIO_TypeDef* port;
-  uint16_t pin;
-  uint32_t last_debounce_time;
-  GPIO_PinState last_raw_state;
-  GPIO_PinState stable_state;
-}Button_t;
+// #include <stdbool.h>
+// #define DEBOUNCE_DELAY_MS 50
+// typedef struct _Button_t{
+//   GPIO_TypeDef* port;
+//   uint16_t pin;
+//   uint32_t last_debounce_time;
+//   GPIO_PinState last_raw_state;
+//   GPIO_PinState stable_state;
+// }Button_t;
 
-void Button_Init(Button_t* btn, GPIO_TypeDef* port, uint16_t pin){
-  btn->port=port;
-  btn->pin=pin;
-  btn->last_debounce_time=0;
-  btn->last_raw_state=HAL_GPIO_ReadPin(port, pin);
-  btn->stable_state=btn->last_raw_state;
-}
+// void Button_Init(Button_t* btn, GPIO_TypeDef* port, uint16_t pin){
+//   btn->port=port;
+//   btn->pin=pin;
+//   btn->last_debounce_time=0;
+//   btn->last_raw_state=HAL_GPIO_ReadPin(port, pin);
+//   btn->stable_state=btn->last_raw_state;
+// }
 
-bool Button_IsPressed(Button_t* btn){
-  GPIO_PinState current_raw=HAL_GPIO_ReadPin(btn->port, btn->pin);
-  uint32_t current_time=HAL_GetTick();
-  if(current_raw != btn->last_raw_state ){
-    btn->last_debounce_time=current_time;
-    btn->last_raw_state=current_raw;
+// bool Button_IsPressed(Button_t* btn){
+//   GPIO_PinState current_raw=HAL_GPIO_ReadPin(btn->port, btn->pin);
+//   uint32_t current_time=HAL_GetTick();
+//   if(current_raw != btn->last_raw_state ){
+//     btn->last_debounce_time=current_time;
+//     btn->last_raw_state=current_raw;
+//   }
+
+//   if((current_time - btn->last_debounce_time)>=DEBOUNCE_DELAY_MS){
+//     if(btn->stable_state==GPIO_PIN_RESET)
+//       return true;
+//     else return false;
+//   }
+
+//   return false;
+
+// }
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
+
+  if(GPIO_Pin==GPIO_PIN_13){
+      HAL_GPIO_TogglePin(GPIOA,GPIO_PIN_5);
   }
 
-  if((current_time - btn->last_debounce_time)>=DEBOUNCE_DELAY_MS){
-    if(btn->stable_state==GPIO_PIN_RESET)
-      return true;
-    else return false;
+  else if(GPIO_Pin ==GPIO_PIN_0)
+  {
+    HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
   }
-
-  return false;
-
 }
+void HAL_UARTEx_RxCpltCallback(UART_HandleTypeDef *huart){
+  if (huart->Instance==USART2)
+  {
+      if(rx_data=='a')
+        printf("Hello STM32 Cortex-M4 USART Polling!\r\n");
+      else 
+        HAL_UART_Transmit(&huart2, &rx_data ,1,10);
+      }
+       HAL_UART_Receive_IT(&huart2,&rx_data,1);
+   
+  
+}
+  
+
+
+
 /* USER CODE END 0 */
 
 /**
@@ -139,6 +178,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  uint8_t rx_data;
   
   
   // *(volatile unsigned int *)0x40020000=(2u<<10);
@@ -166,7 +206,7 @@ int main(void)
 
 
 
-
+HAL_UART_Receive_IT(&huart2,&rx_data,1);
 
 
   /* USER CODE END 2 */
@@ -175,10 +215,19 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    GPIO_PinState button=  HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_13);
-    if (button==GPIO_PIN_RESET){
-	    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-    }
+       
+      //  if(HAL_UART_Receive(&huart2,&rx_data, 1, 10)==HAL_OK){
+      //     if(rx_data=='a')
+      //     printf("Hello STM32 Cortex-M4 USART Polling!\r\n");
+      //     else 
+      //      HAL_UART_Transmit(&huart2, &rx_data ,1,10);
+      //  }
+      //  HAL_Delay(1000);
+      
+    // GPIO_PinState button=  HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_13);
+    // if (button==GPIO_PIN_RESET){
+	  //   HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+    // }
 
     // GPIO_PinState button1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_0);
     // if(button1==GPIO_PIN_RESET){
@@ -186,15 +235,15 @@ int main(void)
     //   button1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_0);
     //   if(button1==GPIO_PIN_RESET){
     //     HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
-    //     }
-        Button_t my_button;
-        Button_Init(&my_button,GPIOC, GPIO_PIN_0);
+    // //     }
+    //     Button_t my_button;
+    //     Button_Init(&my_button,GPIOC, GPIO_PIN_0);
 
-        if(Button_IsPressed (&my_button))
-          {
-            HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
-            }
-    }
+    //     if(Button_IsPressed (&my_button))
+    //       {
+    //         HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
+    //         }
+    // }
     
   //  PBO(toggle)//
     // GPIOA_ORD ^= (1u<<5);  
@@ -203,13 +252,14 @@ int main(void)
     // while (delay_count--){
 
     // }              // 딜레이
-
+  }
     /* USER CODE END WHILE */
-  
+
     /* USER CODE BEGIN 3 */
   
   /* USER CODE END 3 */
-  }
+}
+
 /**
   * @brief System Clock Configuration
   * @retval None

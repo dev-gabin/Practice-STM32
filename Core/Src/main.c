@@ -18,12 +18,14 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "dma.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
+#include <string.h>
 #ifdef __GNUC__
   #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
 #else
@@ -36,6 +38,9 @@ PUTCHAR_PROTOTYPE
   HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, 0xFFFF);
   return ch;
 }
+  #define RX_BUF_SIZE 128
+  uint8_t rx_data;
+  uint8_t rx_buf[RX_BUF_SIZE];
 
 
 /* USER CODE END Includes */
@@ -50,16 +55,7 @@ PUTCHAR_PROTOTYPE
 
 
 //PBO MEACRO//
-// #define RCC_AHB1ENR  (*(volatile unsigned int *)(0x40023800 + 0x30))
-// #define GPIOA_MODER (*(volatile unsigned int *)(0x40020000 + 0x00))
-// #define GPIOA_OTYPER (*(volatile unsigned int *)(0x40020000 + 0x04))
-// #define  GPIOA_ORD (*(volatile unsigned int *)(0x40020000 + 0x14))
 
-// #define RCC_AHB1ENR  (*(volatile unsigned int *)(0x40023800 + 0x30))
-// #define GPIOB_MODER (*(volatile unsigned int *)(0x40020400 + 0x00))
-// #define GPIOB_MODER (*(volatile unsigned int *)(0x40020400 + 0x00))
-// #define GPIOB_OTYPER (*(volatile unsigned int *)(0x40020400 + 0x04))
-// #define  GPIOB_ORD (*(volatile unsigned int *)(0x40020400 + 0x14))
 
 /* USER CODE END PD */
 
@@ -82,41 +78,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// #include <stdbool.h>
-// #define DEBOUNCE_DELAY_MS 50
-// typedef struct _Button_t{
-//   GPIO_TypeDef* port;
-//   uint16_t pin;
-//   uint32_t last_debounce_time;
-//   GPIO_PinState last_raw_state;
-//   GPIO_PinState stable_state;
-// }Button_t;
 
-// void Button_Init(Button_t* btn, GPIO_TypeDef* port, uint16_t pin){
-//   btn->port=port;
-//   btn->pin=pin;
-//   btn->last_debounce_time=0;
-//   btn->last_raw_state=HAL_GPIO_ReadPin(port, pin);
-//   btn->stable_state=btn->last_raw_state;
-// }
-
-// bool Button_IsPressed(Button_t* btn){
-//   GPIO_PinState current_raw=HAL_GPIO_ReadPin(btn->port, btn->pin);
-//   uint32_t current_time=HAL_GetTick();
-//   if(current_raw != btn->last_raw_state ){
-//     btn->last_debounce_time=current_time;
-//     btn->last_raw_state=current_raw;
-//   }
-
-//   if((current_time - btn->last_debounce_time)>=DEBOUNCE_DELAY_MS){
-//     if(btn->stable_state==GPIO_PIN_RESET)
-//       return true;
-//     else return false;
-//   }
-
-//   return false;
-
-// }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 
@@ -129,17 +91,119 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
     HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
   }
 }
-void HAL_UARTEx_RxCpltCallback(UART_HandleTypeDef *huart){
-  if (huart->Instance==USART2)
-  {
+
+
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+  if (huart->Instance==USART2){
       if(rx_data=='a')
         printf("Hello STM32 Cortex-M4 USART Polling!\r\n");
       else 
-        HAL_UART_Transmit(&huart2, &rx_data ,1,10);
-      }
-       HAL_UART_Receive_IT(&huart2,&rx_data,1);
+        HAL_UART_Transmit(&huart2, rx_buf,RX_BUF_SIZE ,100);
+      
+       HAL_UART_Receive_DMA(&huart2,rx_buf, RX_BUF_SIZE);
    
+  }
+}
+
+
+uint8_t rx_data;
+uint8_t rx_buf[RX_BUF_SIZE];
+uint8_t rx_buf_2[RX_BUF_SIZE];
+//Enter추가
+
+uint8_t input_buf[RX_BUF_SIZE];
+uint16_t input_length = 0;
+
+
+
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
   
+  if (huart->Instance==USART2) //pc에서 받아서 상대방 1으로 전송
+  {
+    
+        
+      
+      // HAL_UART_Transmit(&huart1, rx_buf,Size ,100);
+      for(uint16_t i=0;i<Size;i++)
+      {
+        if(rx_buf[i]=='\b' || rx_buf[i]==0x7F)
+        {
+          if(input_length>0)
+          {
+            input_length--;
+
+            // HAL_UART_Transmit(
+            // &huart2,
+            // (uint8_t *)"\b \b",
+            // 3,
+            // 100
+        // );
+          }
+        }
+        
+        
+        else if(rx_buf[i]=='\r' || rx_buf[i]=='\n')
+        { 
+          if(input_length>0)
+          {
+            
+            HAL_UART_Transmit(&huart1,input_buf,input_length ,100);
+            input_length =0;}
+          }
+
+          else if(input_length<RX_BUF_SIZE)
+          {
+            input_buf[input_length]=rx_buf[i];
+            input_length++;
+
+
+        }
+      }
+           
+      
+      //  HAL_UART_DMAStop(&huart1);
+      // memset(rx_buf, 0, Size);
+      HAL_UARTEx_ReceiveToIdle_DMA(&huart2,rx_buf, RX_BUF_SIZE); 
+  }
+       
+//**상대 메세지 출력 **//
+
+    else if (huart->Instance == USART1)
+  {
+      // 상대방 메시지를 내 PC로 바로 출력
+      HAL_UART_Transmit(
+          &huart2,
+          rx_buf_2,
+          Size,
+          100
+      );
+
+      // 다음 상대방 메시지 수신 대기
+      HAL_UARTEx_ReceiveToIdle_DMA(
+          &huart1,
+          rx_buf_2,
+          RX_BUF_SIZE
+      );
+  }
+           
+      
+      //  HAL_UART_DMAStop(&huart1);
+      // memset(rx_buf, 0, Size);
+   
+    // HAL_UART_DMAStop(&huart2);
+    
+    // memset(rx_buf, 0, Size);
+    
+
+  }
+      // HAL_UARTEx_ReceiveToIdle_DMA(&huart2,rx_buf, RX_BUF_SIZE);
+
+
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart){
+HAL_UART_Receive_DMA(&huart2,rx_buf, RX_BUF_SIZE);
 }
   
 
@@ -176,37 +240,19 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_USART2_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  uint8_t rx_data;
+  // HAL_UART_Receive_IT(&huart2,&rx_data,1);
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart1,rx_buf_2,RX_BUF_SIZE);
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart2,rx_buf,RX_BUF_SIZE);
+
+
+ 
   
-  
-  // *(volatile unsigned int *)0x40020000=(2u<<10);
-  
-  // //GPIOA 클럭활성//
-  // RCC_AHB1ENR|= (1u<<0);
-
-  // //GPIOA _MODER
-  // GPIOA_MODER &=~(3u<<10);
-  // GPIOA_MODER |= (1u<<10);
-
-  // //push pull
-  // GPIOA_OTYPER &=~(1u<<5);
-   
-
-  //  //GPIOB 클럭활성화//
-  //  RCC_AHB1ENR |= (1u<<1);
-
-  // //GPIOB MODER 
-  // GPIOB_MODER &=~(3u<<0);
-  // GPIOB_MODER|= (1u<<0);
-
-  // //push pull
-  // GPIOB_OTYPER &=~(1u<<0);
 
 
-
-HAL_UART_Receive_IT(&huart2,&rx_data,1);
 
 
   /* USER CODE END 2 */
@@ -216,42 +262,7 @@ HAL_UART_Receive_IT(&huart2,&rx_data,1);
   while (1)
   {
        
-      //  if(HAL_UART_Receive(&huart2,&rx_data, 1, 10)==HAL_OK){
-      //     if(rx_data=='a')
-      //     printf("Hello STM32 Cortex-M4 USART Polling!\r\n");
-      //     else 
-      //      HAL_UART_Transmit(&huart2, &rx_data ,1,10);
-      //  }
-      //  HAL_Delay(1000);
-      
-    // GPIO_PinState button=  HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_13);
-    // if (button==GPIO_PIN_RESET){
-	  //   HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-    // }
-
-    // GPIO_PinState button1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_0);
-    // if(button1==GPIO_PIN_RESET){
-    //   HAL_Delay(50);
-    //   button1=HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_0);
-    //   if(button1==GPIO_PIN_RESET){
-    //     HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
-    // //     }
-    //     Button_t my_button;
-    //     Button_Init(&my_button,GPIOC, GPIO_PIN_0);
-
-    //     if(Button_IsPressed (&my_button))
-    //       {
-    //         HAL_GPIO_TogglePin(GPIOB,GPIO_PIN_0);
-    //         }
-    // }
-    
-  //  PBO(toggle)//
-    // GPIOA_ORD ^= (1u<<5);  
-    // GPIOB_ORD ^= (1u<<0);  
-    // volatile int delay_count =1000000;
-    // while (delay_count--){
-
-    // }              // 딜레이
+  
   }
     /* USER CODE END WHILE */
 

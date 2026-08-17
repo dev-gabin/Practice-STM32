@@ -41,21 +41,29 @@ This repository contains STM32 exercises and code created during class using STM
 
 ```text
 STM32/
+├── .settings/                     # STM32CubeIDE settings
+├── .vscode/                       # VS Code settings
 ├── Core/
-│   ├── Inc/              # Application header files
-│   └── Src/              # Main source code and practice files
+│   ├── Inc/                       # Application header files
+│   ├── Src/                       # Main source code and practice files
+│   └── Startup/                   # MCU startup code
+├── Debug/                         # Build output files
 ├── Drivers/
-│   ├── CMSIS/            # ARM Cortex / STM32 definitions
-│   └── STM32F4xx_HAL_Driver/
-│                         # STM32 HAL drivers
-├── Startup/              # MCU startup code
-├── cmake/                # CMake configuration
-├── Debug/                # Build output files
-├── .settings/            # STM32CubeIDE settings
-├── .vscode/              # VS Code settings
-├── led.ioc               # STM32CubeMX configuration
-├── CMakeLists.txt        # CMake build configuration
-└── STM32F411...ld        # Linker scripts
+│   ├── CMSIS/                     # ARM Cortex / STM32 definitions
+│   └── STM32F4xx_HAL_Driver/      # STM32 HAL drivers
+├── cmake/                         # CMake configuration
+├── .clangd
+├── .cproject
+├── .gitignore
+├── .mxproject
+├── .project
+├── CMakeLists.txt                 # CMake build configuration
+├── CMakePresets.json
+├── STM32F411RETX_FLASH.ld         # Linker script
+├── STM32F411RETX_RAM.ld           # Linker script
+├── STM32F411xx_FLASH.ld           # Linker script
+├── led Debug.launch
+└── led.ioc                        # STM32CubeMX configuration
 ```
 
 > Most practice code and modifications are located in `Core/Src` and `Core/Inc`.

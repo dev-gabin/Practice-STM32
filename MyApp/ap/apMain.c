@@ -24,8 +24,12 @@ uint32_t adc_multi_values[3] = {0,0,0};
 void apMain(void){
     
     while(1){
-       
-        HAL_Delay(10);
+       adc_multi_values[0]=Adc_Ch0();
+       adc_multi_values[1]=Adc_Ch1();
+       adc_multi_values[2]=Adc_Ch4();
+       printf("ADC0: %lu, ADC1: %lu, ADC4: %lu\r\n", 
+              adc_multi_values[0], adc_multi_values[1], adc_multi_values[2]);
+        HAL_Delay(500);
     }
 }
 

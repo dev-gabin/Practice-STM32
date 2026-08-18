@@ -12,7 +12,8 @@
 
 extern ADC_HandleTypeDef hadc1;
 void apInit(void){
-    uartInit();
+     uartInit();
+     HAL_ADC_Start_IT(&hadc1);
 
 }
 
@@ -24,23 +25,7 @@ void apMain(void){
     
     while(1){
        
-    HAL_ADC_Start(&hadc1);
-    HAL_ADC_PollForConversion(&hadc1,100);
-     adc_multi_values[0]=HAL_ADC_GetValue(&hadc1);
-   
-   
-   HAL_ADC_PollForConversion(&hadc1,100);
-     adc_multi_values[1]=HAL_ADC_GetValue(&hadc1);
-   
-
-
-     HAL_ADC_PollForConversion(&hadc1,100);
-     adc_multi_values[2]=HAL_ADC_GetValue(&hadc1);
-   
-     HAL_ADC_Stop(&hadc1);
-
-
-        HAL_Delay(500);
+        HAL_Delay(10);
     }
 }
 

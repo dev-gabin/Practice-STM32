@@ -23,12 +23,12 @@ void apMain(void){
     while(1){
         HAL_ADC_Start(&hadc1);
 
-        if HAL_ADC_PollForConversion((&hadc1,100)==HAL_OK){
+        if (HAL_ADC_PollForConversion(&hadc1,100)==HAL_OK){
           adc_single_value=HAL_ADC_GetValue(&hadc1);
 
        }
-       HAL_ADC_STOP(&hadc1);
-       HAL_Delay(200);
+        HAL_ADC_Stop(&hadc1);
+        HAL_Delay(200);
     }
 
 }

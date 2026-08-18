@@ -3,6 +3,8 @@
 
 extern ADC_HandleTypeDef hadc1;
 ADC_ChannelConfTypeDef sConfig={0};
+
+
 uint32_t Adc_Ch0(void){
     sConfig.Channel=ADC_CHANNEL_0;
     sConfig.Rank=1;
@@ -13,8 +15,11 @@ uint32_t Adc_Ch0(void){
     }
     HAL_ADC_Start(&hadc1);
     HAL_ADC_PollForConversion(&hadc1,100);
-    return HAL_ADC_GetValue(&hadc1);
+    uint32_t temp_Adc=HAL_ADC_GetValue(&hadc1);
+    HAL_ADC_Stop(&hadc1);
+    return temp_Adc;
 }
+
 
 uint32_t Adc_Ch1(void){
     sConfig.Channel=ADC_CHANNEL_1;
@@ -26,8 +31,12 @@ uint32_t Adc_Ch1(void){
     }
     HAL_ADC_Start(&hadc1);
     HAL_ADC_PollForConversion(&hadc1,100);
-    return HAL_ADC_GetValue(&hadc1);
+    uint32_t temp_Adc=HAL_ADC_GetValue(&hadc1);
+    HAL_ADC_Stop(&hadc1);
+    return temp_Adc;
+
 }
+
 
 uint32_t Adc_Ch4(void){
     sConfig.Channel=ADC_CHANNEL_4;
@@ -39,5 +48,7 @@ uint32_t Adc_Ch4(void){
     }
     HAL_ADC_Start(&hadc1);
     HAL_ADC_PollForConversion(&hadc1,100);
-    return HAL_ADC_GetValue(&hadc1);
+    uint32_t temp_Adc=HAL_ADC_GetValue(&hadc1);
+    HAL_ADC_Stop(&hadc1);
+    return temp_Adc;
 }

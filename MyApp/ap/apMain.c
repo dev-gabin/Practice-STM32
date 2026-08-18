@@ -9,26 +9,25 @@
 #include <stdio.h>
 #include <string.h>
 
+uint32_t adc_multi_values[4] = {0,0,0,0};
 
 extern ADC_HandleTypeDef hadc1;
 void apInit(void){
      uartInit();
-     HAL_ADC_Start_IT(&hadc1);
+     adcInit();
+   
 
 }
 
-uint32_t adc_multi_values[3] = {0,0,0};
-
+float internal_temp=0;
 
 
 void apMain(void){
     
     while(1){
-       adc_multi_values[0]=Adc_Ch0();
-       adc_multi_values[1]=Adc_Ch1();
-       adc_multi_values[2]=Adc_Ch4();
-       printf("ADC0: %lu, ADC1: %lu, ADC4: %lu\r\n", 
-              adc_multi_values[0], adc_multi_values[1], adc_multi_values[2]);
+   
+       adcUpdate();
+       internal_temp=adcGetTemp();
         HAL_Delay(500);
     }
 }

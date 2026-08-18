@@ -40,16 +40,25 @@ add_subdirectory(cmake/stm32cubemx)
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
-)
 
+)
+file(GLOB_RECURSE SRC_FILES "MyApp/*.c")
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+        ${SRC_FILES}
+
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    MYApp
+    MYApp/ap
+    MYApp/bsp
+    MYApp/common
+    MYApp/hw
+    MYApp/hw/driver
 )
 
 # Add project symbols (macros)

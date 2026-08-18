@@ -26,6 +26,7 @@ void apMain(void){
        adc_multi_values[0]=Adc_Ch0();
        adc_multi_values[1]=Adc_Ch1();
        adc_multi_values[2]=Adc_Ch4();
+    
         HAL_Delay(500);
     }
 

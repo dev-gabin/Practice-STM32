@@ -9,7 +9,6 @@
 #include <stdio.h>
 #include <string.h>
 
-uint32_t adc_multi_values[4] = {0,0,0,0};
 
 extern ADC_HandleTypeDef hadc1;
 void apInit(void){
@@ -23,12 +22,15 @@ float internal_temp=0;
 
 
 void apMain(void){
-    
-    while(1){
-   
-       adcUpdate();
-       internal_temp=adcGetTemp();
-        HAL_Delay(500);
+    while (1)
+    {
+        adcUpdate();
+        internal_temp = adcGetTemp();
+
+        /* Teleplot 형식: plot:변수명=값 */
+        printf("plot:temp=%.2f\n", internal_temp);
+
+        HAL_Delay(100);
     }
 }
 

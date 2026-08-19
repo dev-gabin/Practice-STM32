@@ -1,10 +1,14 @@
 #include "myAdc.h"
 #include "stm32f4xx_hal_adc.h"
+#include <inttypes.h>
 #include <stdbool.h>
+#include<stdint.h>
+#include <stdio.h>
 
 extern ADC_HandleTypeDef hadc1;
-extern uint32_t adc_multi_values[4];
 
+
+volatile uint32_t adc_multi_values[5] = {0,0,0,0,0};
 
 
 
@@ -32,12 +36,12 @@ static float calculated_temp = 0.0f;
 static bool temp_updated_flag = false;
 
 static uint32_t sample_interval_ms = 500; /* 기본 샘플링 주기: 0.5초 (500ms) */
+
+static uint32_t last_trigger_tick=0;
 static bool is_running = false;
 
 void adcInit(void)
 {
-
-
   adc_dma_buf = 0;
   adc_raw_val = 0;
   is_conv_done = false;
@@ -46,8 +50,7 @@ void adcInit(void)
   sample_interval_ms = 500;
   is_running = true;
 
-
-HAL_ADC_Start_DMA(&hadc1,adc_multi_values,4);
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_multi_values, 5);
 }
 
 
@@ -105,12 +108,31 @@ uint32_t Adc_Ch4(void){
 }
 
 
+uint32_t Adc_Ch11(void){
+    sConfig.Channel=ADC_CHANNEL_11;
+    sConfig.Rank=1;
+    sConfig.SamplingTime=ADC_SAMPLETIME_480CYCLES;
+    if(HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+    {
+        Error_Handler();
+    }
+    HAL_ADC_Start(&hadc1);
+    HAL_ADC_PollForConversion(&hadc1,100);
+    uint32_t temp_Adc=HAL_ADC_GetValue(&hadc1);
+    HAL_ADC_Stop(&hadc1);
+    return temp_Adc;
+    
+}
+
+
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc){
   if(hadc->Instance==ADC1){
-    is_conv_done=true;
-     adc_raw_val=adc_multi_values[3];
-  } 
+    is_conv_done = true;
 
+    /* ADC1 시퀀스: Rank1=CH0, Rank2=CH1, Rank3=CH4, Rank4=TEMP_SENSOR, Rank5=CH11
+       현재 코드가 내부 온도 값을 읽으려면 Rank4 값이 필요하므로 인덱스 3이 맞습니다. */
+    adc_raw_val = adc_multi_values[3];
+  }
 }
 
 void adcUpdate(void)
@@ -140,6 +162,16 @@ void adcUpdate(void)
       float vsense_mv = ((float)adc_raw_val * VREF_MV) / ADC_MAX_VAL;
       calculated_temp = ((vsense_mv - V25_MV) / AVG_SLOPE) + 25.0f;
     }
+
+        int32_t now= HAL_GetTick();
+      if(now - last_trigger_tick >=500 )
+      {
+        last_trigger_tick =now;
+        printf(">light:%lu\n", adc_multi_values[4] );
+      }
+
+
+
 
     temp_updated_flag = true;
   }

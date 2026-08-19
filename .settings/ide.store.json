@@ -7,4 +7,5 @@
   "core": "Cortex-M4",
   "order": 0,
   "toolchain": "GCC"
+
 }

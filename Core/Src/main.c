@@ -38,7 +38,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-
+#define LIGHT_THRESHOLD 1800
 
 //PBO MEACRO//
 
@@ -103,6 +103,9 @@ int main(void)
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
 
+
+
+
   apInit();
   apMain();
 
@@ -116,16 +119,13 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-       
-  
   }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-  
+
   /* USER CODE END 3 */
 }
-
 /**
   * @brief System Clock Configuration
   * @retval None

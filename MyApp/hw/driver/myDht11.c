@@ -153,9 +153,12 @@ bool dht11Read(dht11Data_t* data){
     if(data){
         data->humidity=humidity;
         data->temperature=temperature;
-        data->is_vaild=true;
+        data->is_valid=true;
 
     }   
     return true; 
 }
 
+float dht11GetTemperature(void) { return 0.0f; }
+
+float dht11GetHumidity(void) { return 0.0f; }

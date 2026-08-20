@@ -10,7 +10,7 @@
 typedef struct  _dht11Data_t{
     float temperature;
     float humidity;
-    bool is_vaild;
+    bool is_valid;
 } dht11Data_t;
 
 void dht11Init(void);

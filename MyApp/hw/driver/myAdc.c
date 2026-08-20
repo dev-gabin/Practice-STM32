@@ -8,7 +8,7 @@
 extern ADC_HandleTypeDef hadc1;
 
 
-volatile uint32_t adc_multi_values[5] = {0,0,0,0,0};
+volatile uint32_t adc_multi_values[4] = {0,0,0,0};
 
 
 
@@ -37,7 +37,7 @@ static bool temp_updated_flag = false;
 
 static uint32_t sample_interval_ms = 500; /* 기본 샘플링 주기: 0.5초 (500ms) */
 
-static uint32_t last_trigger_tick=0;
+// static uint32_t last_trigger_tick=0;
 static bool is_running = false;
 
 void adcInit(void)
@@ -50,7 +50,7 @@ void adcInit(void)
   sample_interval_ms = 500;
   is_running = true;
 
-  HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_multi_values, 5);
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_multi_values, 4);
 }
 
 
@@ -108,21 +108,21 @@ uint32_t Adc_Ch4(void){
 }
 
 
-uint32_t Adc_Ch11(void){
-    sConfig.Channel=ADC_CHANNEL_11;
-    sConfig.Rank=1;
-    sConfig.SamplingTime=ADC_SAMPLETIME_480CYCLES;
-    if(HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
-    {
-        Error_Handler();
-    }
-    HAL_ADC_Start(&hadc1);
-    HAL_ADC_PollForConversion(&hadc1,100);
-    uint32_t temp_Adc=HAL_ADC_GetValue(&hadc1);
-    HAL_ADC_Stop(&hadc1);
-    return temp_Adc;
+// uint32_t Adc_Ch11(void){
+//     sConfig.Channel=ADC_CHANNEL_11;
+//     sConfig.Rank=1;
+//     sConfig.SamplingTime=ADC_SAMPLETIME_480CYCLES;
+//     if(HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+//     {
+//         Error_Handler();
+//     }
+//     HAL_ADC_Start(&hadc1);
+//     HAL_ADC_PollForConversion(&hadc1,100);
+//     uint32_t temp_Adc=HAL_ADC_GetValue(&hadc1);
+//     HAL_ADC_Stop(&hadc1);
+//     return temp_Adc;
     
-}
+// }
 
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc){
@@ -163,12 +163,12 @@ void adcUpdate(void)
       calculated_temp = ((vsense_mv - V25_MV) / AVG_SLOPE) + 25.0f;
     }
 
-        int32_t now= HAL_GetTick();
-      if(now - last_trigger_tick >=500 )
-      {
-        last_trigger_tick =now;
-        printf(">light:%lu\n", adc_multi_values[4] );
-      }
+      //   int32_t now= HAL_GetTick();
+      // if(now - last_trigger_tick >=500 )
+      // {
+      //   last_trigger_tick =now;
+      //   printf(">light:%lu\n", adc_multi_values[4] );
+      // }
 
 
 

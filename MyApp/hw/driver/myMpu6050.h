@@ -3,6 +3,7 @@
 #include "main.h"
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 
 #define MPU6050_I2C_ADDR_7BIT     0x68
 #define MPU6050_I2C_ADDR          (MPU6050_I2C_ADDR_7BIT << 1)

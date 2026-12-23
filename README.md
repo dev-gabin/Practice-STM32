@@ -1,85 +1,29 @@
-# STM32 Practice ⚙️
+# STM32 실습
 
-A repository for storing and reviewing STM32 programming exercises completed during class.
+STM32F411 보드에서 GPIO, 인터럽트, 통신, 센서·디스플레이 제어를 직접 코드로 작성하며 학습한 내용을 정리한 실습 기록입니다.
 
-This repository is mainly used as a personal study archive so that I can revisit the code and concepts later.
+## 학습 내용
 
-## 📚 Learning Topics
+- **GPIO 제어** — 디지털 입출력, LED 및 버튼 제어
+- **인터럽트** — 외부 인터럽트와 콜백 함수 처리
+- **UART 통신** — PC와 보드, 보드와 보드 사이의 메시지 송수신
+- **UART DMA 수신** — Receive-to-Idle과 `HAL_UARTEx_RxEventCallback()`, Enter·Backspace 입력 처리
+- **I2C 통신** — 장치 주소 검색 및 레지스터 읽기·쓰기
+- **ADC** — 아날로그 값 변환 및 내부 온도 측정
+- **센서** — DHT11 온습도, MPU6050 가속도·자이로
+- **디스플레이** — LCD1602, SSD1306 OLED 출력
+- **STM32CubeMX·HAL** — 핀·클럭 설정 및 HAL 드라이버 활용
 
-* GPIO
-* UART
-* UART communication between STM32 boards
-* DMA
-* Interrupts and callbacks
-* Receive-to-Idle
-* Input / output handling
-* Buffers
-* I2C
-* STM32 HAL
-* STM32CubeMX / STM32CubeIDE
+## 폴더 구성
 
-## 💬 UART Communication Practice
+| 폴더 | 내용 |
+|---|---|
+| [MyApp/ap](./MyApp/ap/) | 센서 값을 읽어 LCD·OLED에 표시하는 메인 동작 |
+| [MyApp/hw](./MyApp/hw/) | GPIO, UART, I2C, ADC, 센서, 디스플레이 드라이버 |
+| [Core](./Core/) | STM32CubeMX 초기화 코드와 `main.c` |
+| [Drivers](./Drivers/) | CMSIS 및 STM32F4 HAL 라이브러리 |
+| [cmake](./cmake/) | CMake 빌드 설정 |
 
-Practice with serial communication using STM32 UART.
+## 사용 환경
 
-Topics include:
-
-* PC ↔ STM32 UART communication
-* STM32 ↔ STM32 communication
-* TX / RX handling
-* UART DMA reception
-* `HAL_UARTEx_RxEventCallback()`
-* Receive-to-Idle
-* Input buffering
-* Enter and Backspace handling
-
-A simple message communication program was also implemented during class using two STM32 boards.
-
-## 📁 Repository Structure
-
-This repository contains STM32 exercises and code created during class using STM32CubeIDE and STM32 HAL.
-
-```text
-STM32/
-├── .settings/                     # STM32CubeIDE settings
-├── .vscode/                       # VS Code settings
-├── Core/
-│   ├── Inc/                       # Application header files
-│   ├── Src/                       # Main source code and practice files
-│   └── Startup/                   # MCU startup code
-├── Debug/                         # Build output files
-├── Drivers/
-│   ├── CMSIS/                     # ARM Cortex / STM32 definitions
-│   └── STM32F4xx_HAL_Driver/      # STM32 HAL drivers
-├── cmake/                         # CMake configuration
-├── .clangd
-├── .cproject
-├── .gitignore
-├── .mxproject
-├── .project
-├── CMakeLists.txt                 # CMake build configuration
-├── CMakePresets.json
-├── STM32F411RETX_FLASH.ld         # Linker script
-├── STM32F411RETX_RAM.ld           # Linker script
-├── STM32F411xx_FLASH.ld           # Linker script
-├── led Debug.launch
-└── led.ioc                        # STM32CubeMX configuration
-```
-
-> Most practice code and modifications are located in `Core/Src` and `Core/Inc`.
-
-## 🛠 Tools & Environment
-
-* STM32F411
-* C
-* STM32CubeMX
-* STM32CubeIDE
-* STM32 HAL
-* CMake
-* UART / I2C / GPIO
-
-## 🌱 Purpose
-
-The purpose of this repository is to keep the code and exercises from class organized for review.
-
-Rather than being a standalone project, it serves as a study archive for understanding STM32 peripherals, communication, and embedded programming concepts.
+C, STM32F411, STM32CubeMX, STM32CubeIDE, STM32 HAL, CMake
